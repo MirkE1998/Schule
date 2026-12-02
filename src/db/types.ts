@@ -20,6 +20,8 @@ export interface SchoolClass {
   /** Klassenstufe für Leistungstabellen (aus dem Namen vorbelegt, z. B. 7). */
   gradeLevel: number;
   archived?: boolean;
+  /** Kategorie, in die Noten aus Leistungsmessungen automatisch eingetragen werden. */
+  measurementCategoryId?: ID;
   createdAt: number;
 }
 
@@ -138,7 +140,6 @@ export interface Measurement {
 // ---------------------------------------------------------------- Einstellungen
 
 export interface Settings {
-  theme: 'system' | 'light' | 'dark';
   /** Kalenderwoche-Parität für A-Woche ('even' | 'odd') oder aus, wenn keine A/B-Wochen. */
   abWeeks: 'off' | 'even-is-A' | 'odd-is-A';
   autoLockMinutes: number; // Standard 5
