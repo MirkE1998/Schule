@@ -23,6 +23,7 @@ import RandomPage from './features/tools/RandomPage';
 import CircuitTimerPage from './features/tools/CircuitTimerPage';
 import StopwatchPage from './features/tools/StopwatchPage';
 import FlashcardsPage from './features/flashcards/FlashcardsPage';
+import PrintPage from './features/export/PrintPage';
 
 const tabs = [
   { to: '/', label: 'Heute', icon: Sun },
@@ -40,7 +41,7 @@ function Shell() {
   const { pathname } = useLocation();
   useEffect(() => { main.current?.scrollTo(0, 0); }, [pathname]);
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col print:block print:h-auto">
       <main ref={main} className="flex-1 overflow-y-auto pt-safe print:overflow-visible">
         <Routes>
           <Route path="/" element={<TodayPage />} />
@@ -50,6 +51,7 @@ function Shell() {
           <Route path="/klassen/:classId/schueler/:studentId" element={<StudentPage />} />
           <Route path="/klassen/:classId/stunde/:lessonId" element={<LessonPage />} />
           <Route path="/klassen/:classId/schnellbewertung" element={<QuickGradePage />} />
+          <Route path="/klassen/:classId/druck" element={<PrintPage />} />
           <Route path="/klassen/:classId/messen/:disciplineId" element={<MeasurePage />} />
           <Route path="/disziplinen" element={<DisciplinesPage />} />
           <Route path="/disziplinen/:disciplineId" element={<DisciplinePage />} />
