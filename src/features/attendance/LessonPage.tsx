@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { put, remove } from '../../db/store';
 import { useClass } from '../../hooks/useClass';
@@ -14,6 +14,10 @@ export default function LessonPage() {
   const lesson = lessonId ? data.lessons[lessonId] : undefined;
   const [brush, setBrush] = useState<Deviation>('absent');
   const nav = useNavigate();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#protokoll') setTimeout(() => document.getElementById('protokoll')?.scrollIntoView({ behavior: 'smooth' }), 50);
+  }, [hash]);
   if (!cls || !lesson) return <Page title="Stunde" back={`/klassen/${classId}`}><Empty title="Stunde nicht gefunden" /></Page>;
 
   const update = (patch: Partial<Lesson>) => put('lessons', { ...lesson, ...patch });
@@ -77,7 +81,7 @@ export default function LessonPage() {
         </div>
       )}
 
-      <div className="mt-8" />
+      <div id="protokoll" className="scroll-mt-16 pt-8" />
       <Section title="Stundenprotokoll">
         <ProtocolFields key={lesson.id} lesson={lesson} update={update} />
         <Button variant="ghost" className="w-full !text-red-600" onClick={async () => {

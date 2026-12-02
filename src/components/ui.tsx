@@ -48,7 +48,7 @@ export function Button({ variant = 'primary', className, big, ...p }: ButtonHTML
     <button
       {...p}
       className={cx(
-        'inline-flex min-h-touch select-none items-center justify-center gap-2 rounded-xl px-4 font-medium transition-colors',
+        'inline-flex min-h-touch select-none items-center justify-center gap-2 rounded-xl px-4 font-medium transition-colors [&>svg]:shrink-0',
         big && 'min-h-14 text-lg',
         variants[variant],
         className,

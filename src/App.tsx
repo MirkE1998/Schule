@@ -15,6 +15,8 @@ import QuickGradePage from './features/grades/QuickGradePage';
 import DisciplinesPage from './features/performance/DisciplinesPage';
 import DisciplinePage from './features/performance/DisciplinePage';
 import MeasurePage from './features/performance/MeasurePage';
+import TimetablePage from './features/timetable/TimetablePage';
+import TodayPage from './features/today/TodayPage';
 
 const tabs = [
   { to: '/', label: 'Heute', icon: Sun },
@@ -35,7 +37,8 @@ function Shell() {
     <div className="flex h-full flex-col">
       <main ref={main} className="flex-1 overflow-y-auto pt-safe print:overflow-visible">
         <Routes>
-          <Route path="/" element={<Soon title="Heute" />} />
+          <Route path="/" element={<TodayPage />} />
+          <Route path="/stundenplan" element={<TimetablePage />} />
           <Route path="/klassen" element={<ClassesPage />} />
           <Route path="/klassen/:classId" element={<ClassPage />} />
           <Route path="/klassen/:classId/schueler/:studentId" element={<StudentPage />} />
