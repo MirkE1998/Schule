@@ -1,4 +1,5 @@
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Settings, Sun, Timer, Users } from 'lucide-react';
 import { useStore } from './db/store';
 import { useAutoLock } from './hooks/useAutoLock';
@@ -6,6 +7,9 @@ import LockScreen from './features/lock/LockScreen';
 import SetupScreen from './features/lock/SetupScreen';
 import SettingsPage from './features/settings/SettingsPage';
 import { Page } from './components/ui';
+import ClassesPage from './features/classes/ClassesPage';
+import ClassPage from './features/classes/ClassPage';
+import StudentPage from './features/classes/StudentPage';
 
 const tabs = [
   { to: '/', label: 'Heute', icon: Sun },
@@ -19,12 +23,17 @@ function Soon({ title }: { title: string }) {
 }
 
 function Shell() {
+  const main = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => { main.current?.scrollTo(0, 0); }, [pathname]);
   return (
     <div className="flex h-full flex-col">
-      <main className="flex-1 overflow-y-auto pt-safe print:overflow-visible">
+      <main ref={main} className="flex-1 overflow-y-auto pt-safe print:overflow-visible">
         <Routes>
           <Route path="/" element={<Soon title="Heute" />} />
-          <Route path="/klassen" element={<Soon title="Klassen" />} />
+          <Route path="/klassen" element={<ClassesPage />} />
+          <Route path="/klassen/:classId" element={<ClassPage />} />
+          <Route path="/klassen/:classId/schueler/:studentId" element={<StudentPage />} />
           <Route path="/tools" element={<Soon title="Tools" />} />
           <Route path="/einstellungen" element={<SettingsPage />} />
           <Route path="*" element={<Soon title="Nicht gefunden" />} />
