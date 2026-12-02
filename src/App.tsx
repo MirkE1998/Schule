@@ -11,6 +11,7 @@ import ClassesPage from './features/classes/ClassesPage';
 import ClassPage from './features/classes/ClassPage';
 import StudentPage from './features/classes/StudentPage';
 import LessonPage from './features/attendance/LessonPage';
+import QuickGradePage from './features/grades/QuickGradePage';
 
 const tabs = [
   { to: '/', label: 'Heute', icon: Sun },
@@ -36,6 +37,7 @@ function Shell() {
           <Route path="/klassen/:classId" element={<ClassPage />} />
           <Route path="/klassen/:classId/schueler/:studentId" element={<StudentPage />} />
           <Route path="/klassen/:classId/stunde/:lessonId" element={<LessonPage />} />
+          <Route path="/klassen/:classId/schnellbewertung" element={<QuickGradePage />} />
           <Route path="/tools" element={<Soon title="Tools" />} />
           <Route path="/einstellungen" element={<SettingsPage />} />
           <Route path="*" element={<Soon title="Nicht gefunden" />} />
