@@ -17,6 +17,11 @@ import DisciplinePage from './features/performance/DisciplinePage';
 import MeasurePage from './features/performance/MeasurePage';
 import TimetablePage from './features/timetable/TimetablePage';
 import TodayPage from './features/today/TodayPage';
+import ToolsPage from './features/tools/ToolsPage';
+import TeamsPage from './features/tools/TeamsPage';
+import RandomPage from './features/tools/RandomPage';
+import CircuitTimerPage from './features/tools/CircuitTimerPage';
+import StopwatchPage from './features/tools/StopwatchPage';
 
 const tabs = [
   { to: '/', label: 'Heute', icon: Sun },
@@ -47,7 +52,11 @@ function Shell() {
           <Route path="/klassen/:classId/messen/:disciplineId" element={<MeasurePage />} />
           <Route path="/disziplinen" element={<DisciplinesPage />} />
           <Route path="/disziplinen/:disciplineId" element={<DisciplinePage />} />
-          <Route path="/tools" element={<Soon title="Tools" />} />
+          <Route path="/tools" element={<ToolsPage />} />
+          <Route path="/tools/teams" element={<TeamsPage />} />
+          <Route path="/tools/zufall" element={<RandomPage />} />
+          <Route path="/tools/zirkel" element={<CircuitTimerPage />} />
+          <Route path="/tools/stoppuhr" element={<StopwatchPage />} />
           <Route path="/einstellungen" element={<SettingsPage />} />
           <Route path="*" element={<Soon title="Nicht gefunden" />} />
         </Routes>

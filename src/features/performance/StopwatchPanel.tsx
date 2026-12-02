@@ -9,7 +9,7 @@ export function StopwatchPanel({ sw, selectedLap, onSelectLap, nameOf }: {
 }) {
   return (
     <Card className="p-4">
-      <div className="text-center font-mono text-6xl font-semibold tabular-nums tracking-tight">{formatMs(sw.elapsed)}</div>
+      <div className="text-center text-6xl font-semibold tabular-nums tracking-tight">{formatMs(sw.elapsed)}</div>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {sw.running
           ? <Button big variant="danger" onClick={sw.stop}><Pause /> Stopp</Button>
