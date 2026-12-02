@@ -22,6 +22,7 @@ import TeamsPage from './features/tools/TeamsPage';
 import RandomPage from './features/tools/RandomPage';
 import CircuitTimerPage from './features/tools/CircuitTimerPage';
 import StopwatchPage from './features/tools/StopwatchPage';
+import FlashcardsPage from './features/flashcards/FlashcardsPage';
 
 const tabs = [
   { to: '/', label: 'Heute', icon: Sun },
@@ -57,6 +58,7 @@ function Shell() {
           <Route path="/tools/zufall" element={<RandomPage />} />
           <Route path="/tools/zirkel" element={<CircuitTimerPage />} />
           <Route path="/tools/stoppuhr" element={<StopwatchPage />} />
+          <Route path="/tools/namen" element={<FlashcardsPage />} />
           <Route path="/einstellungen" element={<SettingsPage />} />
           <Route path="*" element={<Soon title="Nicht gefunden" />} />
         </Routes>
