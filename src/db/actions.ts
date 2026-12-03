@@ -45,10 +45,12 @@ export async function deleteStudent(studentId: string) {
   const d = getState().data;
   await remove('grades', values(d.grades).filter((g) => g.studentId === studentId).map((g) => g.id));
   await remove('measurements', values(d.measurements).filter((m) => m.studentId === studentId).map((m) => m.id));
-  const touched = values(d.lessons).filter((l) => studentId in l.attendance).map((l) => {
+  const touched = values(d.lessons).filter((l) => studentId in l.attendance || (l.studentNotes && studentId in l.studentNotes)).map((l) => {
     const attendance = { ...l.attendance };
     delete attendance[studentId];
-    return { ...l, attendance };
+    const studentNotes = { ...l.studentNotes };
+    delete studentNotes[studentId];
+    return { ...l, attendance, studentNotes };
   });
   await putMany('lessons', touched);
   await remove('students', [studentId]);

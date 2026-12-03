@@ -74,6 +74,8 @@ export interface Lesson {
   homework?: string; // Hausaufgabe / Material
   /** Nur Abweichungen von „anwesend“: studentId → Status. */
   attendance: Record<ID, Exclude<AttendanceStatus, 'present'>>;
+  /** Notiz pro Schüler für diese Stunde: studentId → Text. */
+  studentNotes?: Record<ID, string>;
 }
 
 // ---------------------------------------------------------------- Noten
