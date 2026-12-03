@@ -8,6 +8,7 @@ import { formatLong, formatShort, fromISO, isoWeek, nowHHMM, todayISO, WEEKDAYS_
 import { nextSlot, slotsForDate, weekTypeFor } from '../../lib/timetable';
 import { DEVIATIONS, STATUS } from '../../lib/attendance';
 import type { TimetableSlot } from '../../db/types';
+import { activeTopicsFor, formatUE, nextPlan, plansOf, ueRanges } from '../../lib/planning';
 
 export default function TodayPage() {
   const data = useData();
@@ -45,6 +46,28 @@ export default function TodayPage() {
           <div className="text-right text-lg tabular-nums text-slate-600 dark:text-slate-300">{slot.start}–{slot.end}</div>
         </div>
         <div className="text-slate-500">{[cls?.subject, slot.room].filter(Boolean).join(' · ')}</div>
+        {(() => {
+          // Planung: zugeordnete oder nächste vorbereitete Stunde
+          const planned = lesson?.planId ? data.plans[lesson.planId] : undefined;
+          let t = planned ? data.topics[planned.topicId] : undefined;
+          let p = planned;
+          if (!p) {
+            for (const topic of activeTopicsFor(data.topics, slot.classId)) {
+              const np = nextPlan(plansOf(topic.id, data.plans), lessons, slot.classId, lesson?.id);
+              if (np) { t = topic; p = np; break; }
+            }
+          }
+          if (!p || !t) return null;
+          const r = ueRanges(plansOf(t.id, data.plans))[p.id];
+          return (
+            <div className="mt-3 rounded-xl border-l-4 border-brand bg-brand-light/60 p-3 text-sm dark:bg-green-950/40">
+              <div className="text-xs font-semibold uppercase text-brand-dark dark:text-green-400">{planned ? 'Geplant' : 'Als Nächstes dran'} · {t.name} · {r ? formatUE(r) : ''}</div>
+              <div className="text-base font-semibold">{p.title}</div>
+              {p.goal && <div className="text-slate-600 dark:text-slate-400">{p.goal}</div>}
+              {p.material && <div className="text-slate-600 dark:text-slate-400">Material: {p.material}</div>}
+            </div>
+          );
+        })()}
         {prev && (
           <div className="mt-3 rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800">
             <div className="text-xs font-semibold uppercase text-slate-500">Letzte Stunde ({formatShort(prev.date)})</div>

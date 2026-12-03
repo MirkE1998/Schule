@@ -24,6 +24,8 @@ export interface GradeRow extends EncRow { classId: string; studentId: string }
 export interface DisciplineRow extends EncRow {}
 export interface GradeTableRow extends EncRow { disciplineId: string }
 export interface MeasurementRow extends EncRow { classId: string; studentId: string; disciplineId: string }
+export interface TopicRow extends EncRow {}
+export interface PlanRow extends EncRow { topicId: string }
 
 /** Unverschlüsselte Metadaten: nur Krypto-Parameter, keine Personendaten. */
 export interface MetaRow {
@@ -47,6 +49,8 @@ export class PfiffDB extends Dexie {
   disciplines!: Table<DisciplineRow, string>;
   gradeTables!: Table<GradeTableRow, string>;
   measurements!: Table<MeasurementRow, string>;
+  topics!: Table<TopicRow, string>;
+  plans!: Table<PlanRow, string>;
 
   constructor() {
     super('pfiff');
@@ -62,6 +66,11 @@ export class PfiffDB extends Dexie {
       disciplines: 'id',
       gradeTables: 'id, disciplineId',
       measurements: 'id, classId, studentId, disciplineId',
+    });
+    // v2: Unterrichtsplanung (Themen + vorbereitete Stunden)
+    this.version(2).stores({
+      topics: 'id',
+      plans: 'id, topicId',
     });
   }
 }
@@ -80,6 +89,8 @@ export const INDEX_FIELDS = {
   disciplines: [],
   gradeTables: ['disciplineId'],
   measurements: ['classId', 'studentId', 'disciplineId'],
+  topics: [],
+  plans: ['topicId'],
 } as const;
 
 export type DataTable = keyof typeof INDEX_FIELDS;

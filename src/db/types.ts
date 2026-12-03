@@ -78,6 +78,8 @@ export interface Lesson {
   studentNotes?: Record<ID, string>;
   /** Bewertung pro Schüler für diese Stunde: 2 (++), 1 (+), 0, -1 (-), -2 (--). */
   ratings?: Record<ID, number>;
+  /** Vorbereitete Stunde aus der Unterrichtsplanung, die in dieser Stunde gehalten wird. */
+  planId?: ID;
 }
 
 // ---------------------------------------------------------------- Noten
@@ -147,6 +149,31 @@ export interface Measurement {
   /** Nur bei Kriterien-Disziplinen: criterionId → Punkte 1–10. */
   scores?: Record<ID, number>;
   attempt?: number;
+}
+
+// ---------------------------------------------------------------- Unterrichtsplanung
+
+/** Unterrichtsthema / -vorhaben mit begrenzter Anzahl Unterrichtseinheiten (UE). */
+export interface Topic {
+  id: ID;
+  name: string; // "Basketball"
+  totalUE: number; // z. B. 12
+  classIds: ID[]; // Klassen, die das Thema behandeln
+  description?: string;
+  archived?: boolean;
+  createdAt: number;
+}
+
+/** Vorbereitete Stunde innerhalb eines Themas. */
+export interface LessonPlan {
+  id: ID;
+  topicId: ID;
+  order: number;
+  title: string; // "Korbleger"
+  ue: 1 | 2; // Einzel- oder Doppelstunde
+  goal?: string; // Ziel / Schwerpunkt
+  content?: string; // Ablauf
+  material?: string; // Material / Aufbau
 }
 
 // ---------------------------------------------------------------- Einstellungen

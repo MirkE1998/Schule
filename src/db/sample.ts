@@ -75,6 +75,17 @@ export async function loadSampleData() {
     }
   }
 
+  // Unterrichtsplanung: Thema mit vorbereiteten Stunden
+  const topicId = uid();
+  await put('topics', { id: topicId, name: 'Basketball', totalUE: 8, classIds: [classId], description: 'Grundlagen Dribbling, Passen, Korbleger; Abschluss 3 gegen 3.', createdAt: Date.now() });
+  await putMany('plans', [
+    { id: uid(), topicId, order: 1, ue: 2, title: 'Ballgewöhnung & Dribbling', goal: 'Sicheres Dribbeln mit rechts und links',
+      content: 'Aufwärmen: Dribbel-Fangen (10 min)\nHauptteil: Dribbel-Parcours mit Hütchen, Handwechsel\nSpiel: Dribbel-Klau\nAbschluss: Reflexion', material: '15 Basketbälle, 12 Hütchen' },
+    { id: uid(), topicId, order: 2, ue: 2, title: 'Passen & Fangen', goal: 'Druck- und Bodenpass',
+      content: 'Aufwärmen: Partnerpässe im Laufen\nHauptteil: Pass-Stationen\nSpiel: Parteiball 5 gegen 5', material: 'Basketbälle, Leibchen' },
+    { id: uid(), topicId, order: 3, ue: 1, title: 'Korbleger', goal: 'Korbleger rechts im Zweierrhythmus', material: 'Körbe runterkurbeln' },
+  ]);
+
   // Einige Theorie-/Verhaltensnoten
   const theory = Object.values(getState().data.categories).find((c) => c.classId === classId && c.order === 1);
   if (theory) {

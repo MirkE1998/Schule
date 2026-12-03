@@ -8,6 +8,7 @@ import { RATING, RATINGS, type Rating } from '../../lib/rating';
 import { DEVIATIONS, STATUS, type Deviation } from '../../lib/attendance';
 import { formatLong } from '../../lib/dates';
 import { StudentNoteSheet } from './StudentNoteSheet';
+import LessonPlanCard from '../planning/LessonPlanCard';
 import type { Lesson } from '../../db/types';
 
 type Mode = 'attendance' | 'rating' | 'note';
@@ -55,6 +56,7 @@ export default function LessonPage() {
 
   return (
     <Page title={`${cls.name} · Stunde`} subtitle={`${formatLong(lesson.date)}${lesson.start ? ` · ${lesson.start}` : ''}`} back={`/klassen/${cls.id}?tab=stunden`} wide>
+      <LessonPlanCard lesson={lesson} />
       <div className="sticky top-[57px] z-10 -mx-4 mb-3 bg-slate-50/95 px-4 pb-2 pt-1 backdrop-blur dark:bg-slate-950/95">
         <Segmented<Mode> className="mb-2" value={mode} onChange={setMode} options={[
           { value: 'attendance', label: 'Anwesenheit' },
