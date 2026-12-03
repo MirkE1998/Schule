@@ -55,3 +55,31 @@ export function gradeFromTable(d: Discipline, t: GradeTable | undefined, value: 
 
 export const genderLabel = (g: Gender | 'all' | undefined) =>
   g === 'm' ? 'Jungen' : g === 'w' ? 'Mädchen' : g === 'd' ? 'Divers' : 'Alle';
+
+// ------------------------------------------------------------ Kriterien-Disziplinen
+
+export const DEFAULT_POINT_SCALE = [9, 7.5, 6, 4.5, 3];
+export const isCriteria = (d: Discipline) => d.kind === 'criteria';
+
+/** Schnitt der vergebenen Punkte (nur Kriterien, die es noch gibt). */
+export function averageScores(d: Discipline, scores: Record<string, number> | undefined): number | undefined {
+  const vals = (d.criteria ?? []).map((c) => scores?.[c.id]).filter((v): v is number => typeof v === 'number');
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : undefined;
+}
+
+export function gradeFromScale(scale: number[], avg: number | undefined): number | undefined {
+  if (avg === undefined) return undefined;
+  for (let i = 0; i < 5; i++) {
+    const th = scale[i];
+    if (typeof th === 'number' && !Number.isNaN(th) && avg >= th) return i + 1;
+  }
+  return 6;
+}
+
+/** Note für einen Messwert – Notentabelle (Messwert) oder Punkteskala (Kriterien). */
+export function gradeFor(d: Discipline, tables: GradeTable[], gradeLevel: number, gender: Gender | undefined, value: number | undefined) {
+  if (isCriteria(d)) return gradeFromScale(d.pointScale ?? DEFAULT_POINT_SCALE, value);
+  return gradeFromTable(d, findTable(tables, d.id, gradeLevel, gender), value);
+}
+
+export const formatPoints = (v: number | undefined) => (v === undefined ? '–' : v.toFixed(1).replace('.', ','));

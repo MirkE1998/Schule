@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { getState, put, remove, uid, useData } from '../../db/store';
 import { Button, Card, Empty, Field, Input, Page, Section, Segmented, Select, Sheet } from '../../components/ui';
-import { formatValue, genderLabel, parseValue, UNITS, unitShort } from '../../lib/performance';
+import { DEFAULT_POINT_SCALE, formatValue, genderLabel, isCriteria, parseValue, UNITS, unitShort } from '../../lib/performance';
+import { recomputeDiscipline } from '../../db/actions';
 import type { Discipline, Gender, GradeTable, Unit } from '../../db/types';
 
 export default function DisciplinePage() {
@@ -24,26 +25,26 @@ export default function DisciplinePage() {
     <Page title={d.name} back="/disziplinen">
       <Section title="Einstellungen">
         <Field label="Name"><Input defaultValue={d.name} onBlur={(e) => e.target.value.trim() && update({ name: e.target.value.trim() })} /></Field>
-        <div className="grid grid-cols-2 gap-3">
+        {!isCriteria(d) && <div className="grid grid-cols-2 gap-3">
           <Field label="Einheit">
             <Select value={d.unit} onChange={(e) => update({ unit: e.target.value as Unit })}>
               {UNITS.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
             </Select>
           </Field>
           <Field label="Besser ist">
-            <Segmented value={d.better} onChange={(better) => update({ better })} options={[{ value: 'lower', label: 'weniger' }, { value: 'higher', label: 'mehr' }]} />
+            <Segmented value={d.better} onChange={(better) => update({ better }).then(() => recomputeDiscipline(d.id))} options={[{ value: 'lower', label: 'weniger' }, { value: 'higher', label: 'mehr' }]} />
           </Field>
-        </div>
+        </div>}
       </Section>
 
-      <Section title="Notentabellen" action={<Button variant="ghost" className="!min-h-8 !px-2" onClick={() => setAddOpen(true)}><Plus size={18} /> Tabelle</Button>}>
+      {isCriteria(d) ? <CriteriaEditor d={d} /> : <Section title="Notentabellen" action={<Button variant="ghost" className="!min-h-8 !px-2" onClick={() => setAddOpen(true)}><Plus size={18} /> Tabelle</Button>}>
         <p className="mb-3 px-1 text-sm text-slate-500">
           Grenzwert je Note: {d.better === 'lower' ? 'höchstens' : 'mindestens'} dieser Wert für die Note. Schlechter als Note 5 = 6.
           Gilt je Klassenstufe und Geschlecht („Alle“ als Rückfall).
         </p>
         {tables.length === 0 && <Empty title="Noch keine Tabelle" text="Ohne Tabelle werden Messwerte gespeichert, aber nicht benotet." />}
         {tables.map((t) => <TableEditor key={t.id} d={d} t={t} />)}
-      </Section>
+      </Section>}
 
       <Button variant="ghost" className="w-full !text-red-600" onClick={async () => {
         const st = getState().data;
@@ -82,7 +83,7 @@ function TableEditor({ d, t }: { d: Discipline; t: GradeTable }) {
                 const v = parseValue(d.unit, e.target.value);
                 const th = [...t.thresholds];
                 th[i] = v ?? NaN;
-                put('gradeTables', { ...t, thresholds: th });
+                put('gradeTables', { ...t, thresholds: th }).then(() => recomputeDiscipline(d.id));
               }}
             />
           </label>
@@ -109,5 +110,66 @@ function AddTableSheet({ open, onClose, d, existing }: { open: boolean; onClose:
         onClose();
       }}>Anlegen</Button>
     </Sheet>
+  );
+}
+
+/** Kriterien-Disziplin: Kriterien verwalten und Punkteschnitt → Note festlegen. */
+function CriteriaEditor({ d }: { d: Discipline }) {
+  const [name, setName] = useState('');
+  const criteria = d.criteria ?? [];
+  const scale = d.pointScale ?? DEFAULT_POINT_SCALE;
+  const save = async (p: Partial<Discipline>) => { await put('disciplines', { ...d, ...p }); await recomputeDiscipline(d.id); };
+  const add = () => {
+    if (!name.trim()) return;
+    save({ criteria: [...criteria, { id: uid(), name: name.trim() }] });
+    setName('');
+  };
+  return (
+    <>
+      <Section title="Kriterien">
+        <p className="mb-3 px-1 text-sm text-slate-500">Pro Kriterium vergibst du 1–10 Punkte. Der Schnitt aller Kriterien ergibt die Note.</p>
+        <div className="mb-2 space-y-2">
+          {criteria.map((c, i) => (
+            <div key={c.id} className="flex items-center gap-2">
+              <span className="w-6 text-center text-sm text-slate-500">{i + 1}.</span>
+              <Input className="flex-1" defaultValue={c.name}
+                onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== c.name && put('disciplines', { ...d, criteria: criteria.map((x) => (x.id === c.id ? { ...x, name: e.target.value.trim() } : x)) })} />
+              <button className="flex h-12 w-10 items-center justify-center text-red-600" aria-label="Kriterium löschen" onClick={() => {
+                if (confirm(`Kriterium „${c.name}“ löschen? Bereits vergebene Punkte dafür entfallen, Schnitt und Noten werden neu berechnet.`)) {
+                  save({ criteria: criteria.filter((x) => x.id !== c.id) });
+                }
+              }}><Trash2 size={20} /></button>
+            </div>
+          ))}
+          {criteria.length === 0 && <p className="px-1 text-sm text-amber-600">Noch keine Kriterien – lege mindestens eins an.</p>}
+        </div>
+        <div className="flex gap-2">
+          <Input placeholder="z. B. Technik, Fairness, Taktik, Körperspannung" value={name} onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && add()} />
+          <Button disabled={!name.trim()} onClick={add}><Plus size={18} /></Button>
+        </div>
+      </Section>
+
+      <Section title="Punkteschnitt → Note">
+        <p className="mb-3 px-1 text-sm text-slate-500">Mindest-Schnitt für die Note. Darunter = 6. Gilt für alle Klassen.</p>
+        <Card className="p-3">
+          <div className="grid grid-cols-5 gap-1.5">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <label key={i} className="text-center">
+                <span className="text-xs font-semibold text-slate-500">Note {i + 1}</span>
+                <Input className="!px-1 text-center" inputMode="decimal" defaultValue={String(scale[i] ?? '').replace('.', ',')}
+                  onBlur={(e) => {
+                    const v = Number(e.target.value.replace(',', '.'));
+                    const next = [...scale];
+                    next[i] = Number.isFinite(v) && e.target.value.trim() ? v : NaN;
+                    save({ pointScale: next });
+                  }} />
+              </label>
+            ))}
+          </div>
+          <div className="mt-1 text-right text-xs text-slate-400">≥ Punkteschnitt (1–10)</div>
+        </Card>
+      </Section>
+    </>
   );
 }

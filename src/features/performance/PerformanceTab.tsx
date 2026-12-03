@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Ruler } from 'lucide-react';
 import { useData } from '../../db/store';
 import { Button, Card, Empty, ListRow } from '../../components/ui';
-import { findTable } from '../../lib/performance';
+import { findTable, isCriteria } from '../../lib/performance';
 
 export default function PerformanceTab({ classId }: { classId: string }) {
   const data = useData();
@@ -20,10 +20,10 @@ export default function PerformanceTab({ classId }: { classId: string }) {
         <Card className="mb-3">
           {list.map((d) => {
             const n = new Set(ms.filter((m) => m.disciplineId === d.id).map((m) => m.studentId)).size;
-            const hasTable = !!(findTable(tables, d.id, cls.gradeLevel, 'm') || findTable(tables, d.id, cls.gradeLevel, 'w'));
+            const hasTable = isCriteria(d) || !!(findTable(tables, d.id, cls.gradeLevel, 'm') || findTable(tables, d.id, cls.gradeLevel, 'w'));
             return (
               <ListRow key={d.id} to={`/klassen/${classId}/messen/${d.id}`} title={d.name}
-                subtitle={`${n ? `${n} Schüler gemessen` : 'noch keine Werte'}${hasTable ? '' : ` · keine Tabelle für Kl. ${cls.gradeLevel}`}`} />
+                subtitle={`${isCriteria(d) ? `${d.criteria?.length ?? 0} Kriterien · ` : ''}${n ? `${n} Schüler bewertet` : 'noch keine Werte'}${hasTable ? '' : ` · keine Tabelle für Kl. ${cls.gradeLevel}`}`} />
             );
           })}
         </Card>

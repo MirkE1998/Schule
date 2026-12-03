@@ -1,6 +1,6 @@
 import { getState, put, putMany, remove, uid } from './store';
 import type { Gender, Grade, Lesson, Measurement, SchoolClass, Student } from './types';
-import { findTable, gradeFromTable } from '../lib/performance';
+import { averageScores, gradeFor, isCriteria } from '../lib/performance';
 import { currentSchoolYear } from '../lib/dates';
 
 const values = <T,>(r: Record<string, T>) => Object.values(r);
@@ -104,26 +104,33 @@ export async function ensureLesson(classId: string, date: string, slotId?: strin
 /**
  * Messwert speichern (ein Wert pro Schüler × Disziplin × Datum) und die
  * daraus berechnete Note als Einzelnote in die Leistungs-Kategorie der Klasse übernehmen.
+ * Bei Kriterien-Disziplinen werden `scores` übergeben; der Wert ist dann der Punkteschnitt.
  */
-export async function saveMeasurement(input: { classId: string; studentId: string; disciplineId: string; date: string; value: number | undefined }) {
+export async function saveMeasurement(input: {
+  classId: string; studentId: string; disciplineId: string; date: string; value?: number; scores?: Record<string, number>;
+}) {
   const d = getState().data;
+  const disc = d.disciplines[input.disciplineId];
   const existing = values(d.measurements).find(
     (m) => m.studentId === input.studentId && m.disciplineId === input.disciplineId && m.date === input.date,
   );
   const linked = existing && values(d.grades).find((g) => g.measurementId === existing.id);
-  if (input.value === undefined) {
+  const scores = input.scores && Object.keys(input.scores).length ? input.scores : undefined;
+  const value = disc && isCriteria(disc) ? averageScores(disc, scores) : input.value;
+  if (value === undefined) {
     if (existing) await remove('measurements', [existing.id]);
     if (linked) await remove('grades', [linked.id]);
     return;
   }
-  const m: Measurement = existing ? { ...existing, value: input.value } : { id: uid(), ...input, value: input.value };
+  const base = { classId: input.classId, studentId: input.studentId, disciplineId: input.disciplineId, date: input.date };
+  const m: Measurement = { ...(existing ?? { id: uid(), ...base }), value, scores };
+  if (!scores) delete m.scores;
   await put('measurements', m);
 
   const cls = d.classes[input.classId];
   const student = d.students[input.studentId];
-  const disc = d.disciplines[input.disciplineId];
   const categoryId = cls?.measurementCategoryId && d.categories[cls.measurementCategoryId] ? cls.measurementCategoryId : undefined;
-  const grade = disc && cls ? gradeFromTable(disc, findTable(values(d.gradeTables), disc.id, cls.gradeLevel, student?.gender), m.value) : undefined;
+  const grade = disc && cls && value !== undefined ? gradeFor(disc, values(d.gradeTables), cls.gradeLevel, student?.gender, value) : undefined;
   if (grade === undefined || !categoryId) {
     if (linked) await remove('grades', [linked.id]);
     return;
@@ -132,4 +139,12 @@ export async function saveMeasurement(input: { classId: string; studentId: strin
     ? { ...linked, value: grade, categoryId, date: m.date }
     : { id: uid(), classId: m.classId, studentId: m.studentId, categoryId, value: grade, date: m.date, comment: disc.name, measurementId: m.id };
   await put('grades', g);
+}
+
+/** Nach Änderung von Notentabelle, Punkteskala oder Kriterien: alle Messwerte der Disziplin neu bewerten. */
+export async function recomputeDiscipline(disciplineId: string) {
+  const ms = values(getState().data.measurements).filter((m) => m.disciplineId === disciplineId);
+  for (const m of ms) {
+    await saveMeasurement({ classId: m.classId, studentId: m.studentId, disciplineId, date: m.date, value: m.value, scores: m.scores });
+  }
 }
