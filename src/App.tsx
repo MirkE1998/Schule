@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { Settings, Sun, Timer, Users } from 'lucide-react';
+import { BookOpen, Settings, Sun, Timer, Users } from 'lucide-react';
 import { useStore } from './db/store';
 import { useAutoLock } from './hooks/useAutoLock';
 import LockScreen from './features/lock/LockScreen';
@@ -24,10 +24,14 @@ import CircuitTimerPage from './features/tools/CircuitTimerPage';
 import StopwatchPage from './features/tools/StopwatchPage';
 import FlashcardsPage from './features/flashcards/FlashcardsPage';
 import PrintPage from './features/export/PrintPage';
+import PlanningPage from './features/planning/PlanningPage';
+import TopicPage from './features/planning/TopicPage';
+import PlanPage from './features/planning/PlanPage';
 
 const tabs = [
   { to: '/', label: 'Heute', icon: Sun },
   { to: '/klassen', label: 'Klassen', icon: Users },
+  { to: '/planung', label: 'Planung', icon: BookOpen },
   { to: '/tools', label: 'Tools', icon: Timer },
   { to: '/einstellungen', label: 'Einstellungen', icon: Settings },
 ];
@@ -55,6 +59,9 @@ function Shell() {
           <Route path="/klassen/:classId/messen/:disciplineId" element={<MeasurePage />} />
           <Route path="/disziplinen" element={<DisciplinesPage />} />
           <Route path="/disziplinen/:disciplineId" element={<DisciplinePage />} />
+          <Route path="/planung" element={<PlanningPage />} />
+          <Route path="/planung/:topicId" element={<TopicPage />} />
+          <Route path="/planung/:topicId/stunde/:planId" element={<PlanPage />} />
           <Route path="/tools" element={<ToolsPage />} />
           <Route path="/tools/teams" element={<TeamsPage />} />
           <Route path="/tools/zufall" element={<RandomPage />} />
@@ -65,7 +72,7 @@ function Shell() {
           <Route path="*" element={<Soon title="Nicht gefunden" />} />
         </Routes>
       </main>
-      <nav className="grid grid-cols-4 border-t border-slate-200 bg-white/95 pb-safe backdrop-blur print:hidden dark:border-slate-800 dark:bg-slate-900/95">
+      <nav className="grid grid-cols-5 border-t border-slate-200 bg-white/95 pb-safe backdrop-blur print:hidden dark:border-slate-800 dark:bg-slate-900/95">
         {tabs.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}

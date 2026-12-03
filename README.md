@@ -17,13 +17,14 @@ Vercel liefert nur die statischen App-Dateien aus.
 | Anwesenheit | Status wählen → Schüler antippen: fehlt · entschuldigt · verspätet · ohne Sportzeug · verletzt/Attest. Statistik pro Schüler. Modus „Bewertung“: pro Stunde und Kind ++ / + / 0 / − / −− (Ø auf der Schülerseite und im Export). Modus „Notiz“: pro Stunde und Kind eine Notiz (mit Schnellbausteinen), gesammelt auf der Schülerseite |
 | Noten | Kategorien mit Gewichtung, Einzelnoten 1+ bis 6, gewichteter Schnitt mit Vorschlag, manuell überschreibbar, Schnellbewertung der ganzen Klasse |
 | Leistung | Disziplinen mit Einheit, Notentabellen je Klassenstufe × Geschlecht, automatische Note (wird als Einzelnote übernommen), Stoppuhr mit Zuordnung „Zeit im Ziel“. Oder Disziplinen mit **eigenen Kriterien** (z. B. Ringen & Kämpfen): pro Kriterium 1–10 Punkte, Schnitt → Note über eine einstellbare Punkteskala |
+| Planung | Reiter „Planung“: Themen mit UE-Kontingent (z. B. Basketball, 8 UE) anlegen und Klassen zuordnen, darin Stunden vorbereiten (Einzelstunde = 1 UE, Doppelstunde = 2 UE) mit Ziel, Ablauf und Material. Fortschritt geplant/gehalten pro Klasse. In der Stunde schlägt Pfiff die nächste vorbereitete Stunde vor („Übernehmen“) und zeigt, was dran ist; auch auf „Heute“ |
 | Stundenplan | Wochenplan mit optionalen A/B-Wochen (gerade/ungerade KW), Startseite „Heute“ mit nächster Stunde, Ein-Tap zu Anwesenheit & Notizen, Protokoll (Thema, Notizen, Material) |
 | Tools | Teams (2–6, nur Anwesende, optional ausgeglichen nach Leistung/gemischt), Zufallsschüler ohne Wiederholung, Zirkeltimer im Vollbild mit Signaltönen, Stoppuhr |
 | Namen lernen | Karteikarten: Foto → Name aufdecken → gewusst/nochmal |
 | Export | Notenübersicht als CSV (Excel/Numbers) und als Druck-/PDF-Ansicht |
 
 Beim ersten Start kann eine Beispielklasse **7b** mit 10 Fantasienamen, Stundenplan,
-Disziplinen und einigen Noten angelegt werden (auch später unter Einstellungen → Daten).
+Disziplinen, einem Beispielthema (Basketball) und einigen Noten angelegt werden (auch später unter Einstellungen → Daten).
 Die Notentabellen der Beispiel-Disziplinen sind **erfundene Beispielwerte** – bitte durch die
 Tabellen eurer Fachschaft ersetzen.
 
@@ -109,5 +110,6 @@ src/
   lib/                     Noten-, Anwesenheits-, Leistungs-, Datums- und Stundenplan-Logik
   components/ui.tsx        Bedienelemente (Seiten, Buttons, Sheets …)
   features/                lock · classes · attendance · grades · performance ·
-                           timetable · today · tools · flashcards · export · settings
+                           planning · timetable · today · tools · flashcards ·
+                           export · settings
 ```

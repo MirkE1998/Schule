@@ -3,7 +3,7 @@ import { db, INDEX_FIELDS, type EncRow, type MetaRow } from './schema';
 import * as V from '../crypto/vault';
 import type {
   Discipline, Grade, GradeCategory, GradeTable, Lesson, Measurement,
-  SchoolClass, Settings, Student, TimetableSlot,
+  SchoolClass, Settings, Student, TimetableSlot, Topic, LessonPlan,
 } from './types';
 
 /**
@@ -22,12 +22,15 @@ export type TableTypes = {
   disciplines: Discipline;
   gradeTables: GradeTable;
   measurements: Measurement;
+  topics: Topic;
+  plans: LessonPlan;
 };
 export type EntityTable = keyof TableTypes;
 export type Data = { [K in EntityTable]: Record<string, TableTypes[K]> };
 
 export const ENTITY_TABLES: EntityTable[] = [
   'classes', 'students', 'slots', 'lessons', 'categories', 'grades', 'disciplines', 'gradeTables', 'measurements',
+  'topics', 'plans',
 ];
 
 export type Status = 'loading' | 'setup' | 'locked' | 'unlocked';
