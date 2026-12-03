@@ -2,6 +2,7 @@ import type { Data } from '../db/store';
 import { sortStudents } from '../db/actions';
 import { computeStudent } from './grades';
 import { attendanceStats, DEVIATIONS, STATUS } from './attendance';
+import { ratingStats } from './rating';
 
 export function gradeOverview(data: Data, classId: string) {
   const cls = data.classes[classId];
@@ -12,8 +13,9 @@ export function gradeOverview(data: Data, classId: string) {
   const rows = students.map((s) => {
     const r = computeStudent(s.id, categories, grades);
     const att = attendanceStats(lessons, s.id);
+    const rating = ratingStats(lessons, s.id);
     return {
-      s, r, att,
+      s, r, att, rating,
       final: s.finalGradeOverride ?? r.suggestion,
       grades: grades.filter((g) => g.studentId === s.id).sort((a, b) => a.date.localeCompare(b.date)),
     };
@@ -35,12 +37,14 @@ export function gradesCsv(data: Data, classId: string) {
     ...categories.map((c) => `${c.name} (${c.weight} %)`),
     'Schnitt gewichtet', 'Vorschlag', 'Gesamtnote', 'manuell',
     ...DEVIATIONS.map((k) => STATUS[k].label),
+    'Stundenbewertung Ø (-2 bis +2)', 'Stunden bewertet',
   ];
-  const lines = rows.map(({ s, r, att, final }) => [
+  const lines = rows.map(({ s, r, att, rating, final }) => [
     s.lastName, s.firstName, s.gender ?? '',
     ...categories.map((c) => num(r.perCategory[c.id])),
     num(r.average), r.suggestion ?? '', final ?? '', s.finalGradeOverride !== undefined ? 'ja' : '',
     ...DEVIATIONS.map((k) => att.counts[k]),
+    num(rating.average), rating.n,
   ]);
   return '﻿' + [header, ...lines].map((l) => l.map(q).join(';')).join('\r\n');
 }

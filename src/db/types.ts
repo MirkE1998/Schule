@@ -76,6 +76,8 @@ export interface Lesson {
   attendance: Record<ID, Exclude<AttendanceStatus, 'present'>>;
   /** Notiz pro Schüler für diese Stunde: studentId → Text. */
   studentNotes?: Record<ID, string>;
+  /** Bewertung pro Schüler für diese Stunde: 2 (++), 1 (+), 0, -1 (-), -2 (--). */
+  ratings?: Record<ID, number>;
 }
 
 // ---------------------------------------------------------------- Noten

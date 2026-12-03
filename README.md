@@ -14,7 +14,7 @@ Vercel liefert nur die statischen App-Dateien aus.
 |---|---|
 | Sicherheit | PIN-Sperre beim Start und nach 5 min Inaktivität (einstellbar), AES-256-Verschlüsselung, verschlüsseltes Backup + Wiederherstellung |
 | Klassen & Schüler | Klassen mit Schuljahr/Fach/Stufe, Schüler mit Foto, Geschlecht, Notizen, Namensliste per Copy-Paste |
-| Anwesenheit | Status wählen → Schüler antippen: fehlt · entschuldigt · verspätet · ohne Sportzeug · verletzt/Attest. Statistik pro Schüler. Modus „Notiz“: pro Stunde und Kind eine Notiz (mit Schnellbausteinen), gesammelt auf der Schülerseite |
+| Anwesenheit | Status wählen → Schüler antippen: fehlt · entschuldigt · verspätet · ohne Sportzeug · verletzt/Attest. Statistik pro Schüler. Modus „Bewertung“: pro Stunde und Kind ++ / + / 0 / − / −− (Ø auf der Schülerseite und im Export). Modus „Notiz“: pro Stunde und Kind eine Notiz (mit Schnellbausteinen), gesammelt auf der Schülerseite |
 | Noten | Kategorien mit Gewichtung, Einzelnoten 1+ bis 6, gewichteter Schnitt mit Vorschlag, manuell überschreibbar, Schnellbewertung der ganzen Klasse |
 | Leistung | Disziplinen mit Einheit, Notentabellen je Klassenstufe × Geschlecht, automatische Note (wird als Einzelnote übernommen), Stoppuhr mit Zuordnung „Zeit im Ziel“ |
 | Stundenplan | Wochenplan mit optionalen A/B-Wochen (gerade/ungerade KW), Startseite „Heute“ mit nächster Stunde, Ein-Tap zu Anwesenheit & Notizen, Protokoll (Thema, Notizen, Material) |

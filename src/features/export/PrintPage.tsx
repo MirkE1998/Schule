@@ -7,6 +7,7 @@ import { gradeOverview } from '../../lib/exportGrades';
 import { formatAvg, gradeLabel } from '../../lib/grades';
 import { DEVIATIONS, STATUS } from '../../lib/attendance';
 import { formatDate, todayISO } from '../../lib/dates';
+import { formatRatingAvg } from '../../lib/rating';
 
 export default function PrintPage() {
   const { classId } = useParams();
@@ -43,10 +44,11 @@ export default function PrintPage() {
               <th className="px-1 text-center">Ø</th>
               <th className="px-1 text-center">Note</th>
               {DEVIATIONS.map((k) => <th key={k} className="w-8 px-1 text-center" title={STATUS[k].label}>{STATUS[k].short}</th>)}
+              <th className="px-1 text-center" title="Ø Stundenbewertung">Bew.</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ s, r, att, final, grades }) => (
+            {rows.map(({ s, r, att, rating, final, grades }) => (
               <tr key={s.id} className="break-inside-avoid border-b border-slate-300 align-top">
                 <td className="py-1.5 pr-2">
                   <div className="font-medium">{s.lastName}, {s.firstName}</div>
@@ -63,12 +65,13 @@ export default function PrintPage() {
                 <td className="px-1 py-1.5 text-center tabular-nums">{formatAvg(r.average)}</td>
                 <td className="px-1 py-1.5 text-center text-base font-bold">{final ?? '–'}{s.finalGradeOverride !== undefined ? '*' : ''}</td>
                 {DEVIATIONS.map((k) => <td key={k} className="px-1 py-1.5 text-center tabular-nums text-slate-600">{att.counts[k] || ''}</td>)}
+                <td className="px-1 py-1.5 text-center tabular-nums">{rating.n ? formatRatingAvg(rating.average) : ''}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p className="mt-3 text-xs text-slate-500">
-          * manuell festgelegt · {DEVIATIONS.map((k) => `${STATUS[k].short} = ${STATUS[k].label}`).join(' · ')}
+          * manuell festgelegt · Bew. = Ø Stundenbewertung (−2 bis +2) · {DEVIATIONS.map((k) => `${STATUS[k].short} = ${STATUS[k].label}`).join(' · ')}
         </p>
       </div>
     </div>
