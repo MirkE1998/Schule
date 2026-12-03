@@ -4,10 +4,11 @@ import { Timer } from 'lucide-react';
 import { saveMeasurement } from '../../db/actions';
 import { useClass } from '../../hooks/useClass';
 import { Avatar, Card, cx, Empty, Field, Input, Page } from '../../components/ui';
-import { findTable, formatValue, gradeFromTable, parseValue, unitShort } from '../../lib/performance';
+import { findTable, formatValue, gradeFromTable, isCriteria, parseValue, unitShort } from '../../lib/performance';
 import { gradeColor } from '../../lib/grades';
 import { formatShort, todayISO } from '../../lib/dates';
 import { StopwatchPanel } from './StopwatchPanel';
+import CriteriaMeasure from './CriteriaMeasure';
 import { useStopwatch } from './useStopwatch';
 import type { Discipline, Student } from '../../db/types';
 
@@ -24,6 +25,10 @@ export default function MeasurePage() {
   const dates = useMemo(() => [...new Set([todayISO(), ...ms.map((m) => m.date)])].sort().reverse(), [ms]);
   const tables = useMemo(() => Object.values(data.gradeTables), [data.gradeTables]);
   if (!cls || !d) return <Page title="Messen" back={`/klassen/${classId}?tab=leistung`}><Empty title="Nicht gefunden" /></Page>;
+  if (isCriteria(d)) {
+    return <CriteriaMeasure cls={cls} d={d} students={students} measurements={ms}
+      categoryName={cls.measurementCategoryId ? data.categories[cls.measurementCategoryId]?.name : undefined} />;
+  }
 
   const save = (studentId: string, value: number | undefined) =>
     saveMeasurement({ classId: cls.id, studentId, disciplineId: d.id, date, value });

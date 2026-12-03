@@ -116,6 +116,12 @@ export interface Discipline {
   unit: Unit;
   /** 'lower' = kleinerer Wert ist besser (Zeit), 'higher' = größer ist besser (Weite). */
   better: 'lower' | 'higher';
+  /** 'measured' (Standard) = ein Messwert; 'criteria' = eigene Kriterien mit 1–10 Punkten (z. B. Ringen & Kämpfen). */
+  kind?: 'measured' | 'criteria';
+  /** Nur bei 'criteria': frei angelegte Kriterien. */
+  criteria?: { id: ID; name: string }[];
+  /** Nur bei 'criteria': Mindest-Punkteschnitt für Note 1 … 5 (darunter 6). */
+  pointScale?: number[];
 }
 
 /**
@@ -137,7 +143,9 @@ export interface Measurement {
   classId: ID;
   studentId: ID;
   date: ISODate;
-  value: number; // in der Einheit der Disziplin (Sekunden bei Zeiten)
+  value: number; // in der Einheit der Disziplin (Sekunden bei Zeiten); bei Kriterien = Punkteschnitt
+  /** Nur bei Kriterien-Disziplinen: criterionId → Punkte 1–10. */
+  scores?: Record<ID, number>;
   attempt?: number;
 }
 
