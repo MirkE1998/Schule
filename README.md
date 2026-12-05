@@ -19,7 +19,7 @@ Vercel liefert nur die statischen App-Dateien aus.
 | Leistung | Disziplinen mit Einheit, Notentabellen je Klassenstufe × Geschlecht, automatische Note (wird als Einzelnote übernommen), Stoppuhr mit Zuordnung „Zeit im Ziel“. Oder Disziplinen mit **eigenen Kriterien** (z. B. Ringen & Kämpfen): pro Kriterium 1–10 Punkte, Schnitt → Note über eine einstellbare Punkteskala |
 | Planung | Reiter „Planung“: Themen mit UE-Kontingent (z. B. Basketball, 8 UE) anlegen und Klassen zuordnen, darin Stunden vorbereiten (Einzelstunde = 1 UE, Doppelstunde = 2 UE) mit Ziel, Ablauf und Material. Fortschritt geplant/gehalten pro Klasse. In der Stunde schlägt Pfiff die nächste vorbereitete Stunde vor („Übernehmen“) und zeigt, was dran ist; auch auf „Heute“ |
 | Stundenplan | Wochenplan mit optionalen A/B-Wochen (gerade/ungerade KW), Startseite „Heute“ mit nächster Stunde, Ein-Tap zu Anwesenheit & Notizen, Protokoll (Thema, Notizen, Material) |
-| Tools | Teams (2–6, nur Anwesende, optional ausgeglichen nach Leistung/gemischt), Zufallsschüler ohne Wiederholung, Zirkeltimer im Vollbild mit Signaltönen, Stoppuhr |
+| Tools | Teams (Anzahl frei wählbar 2–12, nur Anwesende, optional ausgeglichen nach Leistung; Mädchen/Jungen egal, gemischt oder getrennt mit eigener Teamzahl je Gruppe), Zufallsschüler ohne Wiederholung, Zirkeltimer im Vollbild mit Signaltönen, Stoppuhr |
 | Namen lernen | Karteikarten: Foto → Name aufdecken → gewusst/nochmal |
 | Export | Notenübersicht als CSV (Excel/Numbers) und als Druck-/PDF-Ansicht |
 
