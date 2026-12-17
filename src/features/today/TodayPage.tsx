@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardCheck, Play, Users } from 'lucide-react';
-import { useData, useSettings } from '../../db/store';
+import { AlertTriangle, Ban, BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardCheck, Pencil, Play, Undo2, Users } from 'lucide-react';
+import { getState, put, remove, useData, useSettings } from '../../db/store';
 import { ensureLesson } from '../../db/actions';
 import { Button, cx, Empty, IconButton, Page, Section, Sheet } from '../../components/ui';
 import { formatLong, isoWeek, nowHHMM, toISO, todayISO, weekday, WEEKDAYS } from '../../lib/dates';
@@ -88,7 +88,7 @@ export default function TodayPage() {
   const friday = new Date(monday); friday.setDate(monday.getDate() + days.length - 1);
 
   async function openEntry(e: Entry) {
-    if (e.lesson) { nav(`/klassen/${e.classId}/stunde/${e.lesson.id}`); return; }
+    if (e.lesson && !e.lesson.cancelled) { nav(`/klassen/${e.classId}/stunde/${e.lesson.id}`); return; }
     if (e.date === today && e.slot) {
       const id = await ensureLesson(e.classId, e.date, e.slot.id, e.slot.start);
       nav(`/klassen/${e.classId}/stunde/${id}`);
@@ -148,11 +148,25 @@ export default function TodayPage() {
 
       <QuickStart />
 
-      <EntrySheet entry={picked} data={data} today={today} onClose={() => setPicked(null)} onStart={async (e) => {
-        const id = await ensureLesson(e.classId, e.date, e.slot?.id, e.start);
-        setPicked(null);
-        nav(`/klassen/${e.classId}/stunde/${id}`);
-      }} />
+      <EntrySheet entry={picked} data={data} today={today} onClose={() => setPicked(null)}
+        onStart={async (e) => {
+          const id = await ensureLesson(e.classId, e.date, e.slot?.id, e.start);
+          setPicked(null);
+          nav(`/klassen/${e.classId}/stunde/${id}`);
+        }}
+        onCancel={async (e) => {
+          const id = await ensureLesson(e.classId, e.date, e.slot?.id, e.start);
+          const l = getState().data.lessons[id] ?? { id, classId: e.classId, date: e.date, slotId: e.slot?.id, start: e.start, attendance: {} };
+          await put('lessons', { ...l, cancelled: true });
+          setPicked(null);
+        }}
+        onRestore={async (e) => {
+          const l = e.lesson!;
+          const empty = !Object.keys(l.attendance).length && !l.topic && !l.notes && !l.planId && !l.noPlan
+            && !Object.keys(l.studentNotes ?? {}).length && !Object.keys(l.ratings ?? {}).length;
+          if (empty) await remove('lessons', [l.id]); else await put('lessons', { ...l, cancelled: undefined });
+          setPicked(null);
+        }} />
     </Page>
   );
 }
@@ -166,6 +180,15 @@ function EntryCard({ e, data, today, now, onClick }: { e: Entry; data: AppData; 
   const upcomingPlan = !e.lesson && future ? planFor(data, e.classId)?.plan : undefined;
   const line = plan?.title || e.lesson?.topic || (upcomingPlan ? `Plan: ${upcomingPlan.title}` : e.room);
   const att = e.lesson ? Object.values(e.lesson.attendance) : [];
+  if (e.lesson?.cancelled) {
+    return (
+      <button onClick={onClick} className="block w-full rounded-xl bg-slate-50 p-2.5 text-left ring-1 ring-dashed ring-slate-300 dark:bg-slate-900/40 dark:ring-slate-700">
+        <div className="flex items-center justify-between text-xs tabular-nums text-slate-400"><span className="line-through">{e.start ?? ''}{e.end ? `–${e.end}` : ''}</span><Ban size={14} /></div>
+        <div className="text-lg font-bold leading-tight text-slate-400 line-through">{cls?.name}</div>
+        <div className="text-sm font-medium text-slate-500">fällt aus</div>
+      </button>
+    );
+  }
   return (
     <button onClick={onClick}
       className={cx('block w-full rounded-xl bg-white p-2.5 text-left shadow-sm ring-1 active:bg-slate-50 dark:bg-slate-900 dark:active:bg-slate-800',
@@ -174,7 +197,7 @@ function EntryCard({ e, data, today, now, onClick }: { e: Entry; data: AppData; 
       <div className="flex items-center justify-between gap-2 text-xs tabular-nums text-slate-500">
         <span>{e.start ?? ''}{e.end ? `–${e.end}` : ''}</span>
         {running ? <span className="font-semibold text-brand">läuft</span>
-          : e.lesson ? <Check size={16} className="text-brand" aria-label="erfasst" /> : null}
+          : e.lesson && e.date <= today ? <Check size={16} className="text-brand" aria-label="erfasst" /> : null}
       </div>
       <div className="text-lg font-bold leading-tight">{cls?.name}</div>
       {line && <div className={cx('line-clamp-2 text-sm', upcomingPlan ? 'text-slate-500' : 'text-slate-700 dark:text-slate-300')}>{line}</div>}
@@ -191,14 +214,15 @@ function EntryCard({ e, data, today, now, onClick }: { e: Entry; data: AppData; 
   );
 }
 
-function EntrySheet({ entry, data, today, onClose, onStart }: {
-  entry: Entry | null; data: AppData; today: string; onClose: () => void; onStart: (e: Entry) => void;
+function EntrySheet({ entry, data, today, onClose, onStart, onCancel, onRestore }: {
+  entry: Entry | null; data: AppData; today: string; onClose: () => void;
+  onStart: (e: Entry) => void; onCancel: (e: Entry) => void; onRestore: (e: Entry) => void;
 }) {
   const nav = useNavigate();
   if (!entry) return null;
   const cls = data.classes[entry.classId];
   const future = entry.date > today;
-  const p = planFor(data, entry.classId);
+  const p = entry.lesson?.cancelled ? undefined : planFor(data, entry.classId);
   const range = p ? ueRanges(plansOf(p.topic.id, data.plans))[p.plan.id] : undefined;
   return (
     <Sheet open onClose={onClose} title={`${cls?.name ?? ''} · ${formatLong(entry.date)}`}>
@@ -211,12 +235,26 @@ function EntrySheet({ entry, data, today, onClose, onStart }: {
           {p.plan.material && <div className="text-slate-600 dark:text-slate-400">Material: {p.plan.material}</div>}
         </div>
       )}
-      {future ? (
-        <p className="mb-4 text-sm text-slate-500">Diese Stunde liegt in der Zukunft. Anwesenheit erfasst du am Tag der Stunde – hier im Kalender einfach antippen.</p>
+      {entry.lesson?.cancelled ? (
+        <>
+          <p className="mb-3 font-semibold">Diese Stunde fällt aus.</p>
+          <Button big className="mb-2 w-full" onClick={() => onRestore(entry)}><Undo2 /> Findet doch statt</Button>
+        </>
+      ) : future ? (
+        <>
+          <p className="mb-3 text-sm text-slate-500">Die Stunde liegt in der Zukunft. Du kannst sie schon vorbereiten (Thema, Spielestunde …) oder austragen.</p>
+          <div className="mb-2 grid grid-cols-2 gap-2">
+            <Button big onClick={() => onStart(entry)}><Pencil /> Vorbereiten</Button>
+            <Button big variant="secondary" onClick={() => onCancel(entry)}><Ban /> Fällt aus</Button>
+          </div>
+        </>
       ) : (
         <>
           <p className="mb-3 text-sm text-slate-500">Für diese Stunde ist noch nichts erfasst.</p>
-          <Button big className="mb-2 w-full" onClick={() => onStart(entry)}><ClipboardCheck /> Stunde nachtragen</Button>
+          <div className="mb-2 grid grid-cols-2 gap-2">
+            <Button big onClick={() => onStart(entry)}><ClipboardCheck /> Nachtragen</Button>
+            <Button big variant="secondary" onClick={() => onCancel(entry)}><Ban /> Ist ausgefallen</Button>
+          </div>
         </>
       )}
       <div className="grid grid-cols-2 gap-2">

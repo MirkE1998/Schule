@@ -67,13 +67,45 @@ export function averageScores(d: Discipline, scores: Record<string, number> | un
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : undefined;
 }
 
-export function gradeFromScale(scale: number[], avg: number | undefined): number | undefined {
-  if (avg === undefined) return undefined;
+/** Notenbänder aus der Punkteskala: Note g gilt ab `from` bis unter `to` (Note 1 bis 10 Punkte). */
+export function scaleBands(scale: number[]) {
+  const bands: { grade: number; from: number; to: number }[] = [];
+  let upper = 10;
   for (let i = 0; i < 5; i++) {
     const th = scale[i];
-    if (typeof th === 'number' && !Number.isNaN(th) && avg >= th) return i + 1;
+    if (typeof th !== 'number' || Number.isNaN(th)) continue;
+    bands.push({ grade: i + 1, from: th, to: upper });
+    upper = th;
+  }
+  return bands;
+}
+
+/**
+ * Note mit Tendenz aus dem Punkteschnitt: Innerhalb eines Notenbands
+ * oberes Drittel = „+“, mittleres = glatt, unteres Drittel = „−“ (z. B. 2,3 = 2−). Unter allen Schwellen = 6.
+ */
+export function gradeFromScale(scale: number[], avg: number | undefined): number | undefined {
+  if (avg === undefined) return undefined;
+  for (const b of scaleBands(scale)) {
+    if (avg < b.from) continue;
+    const span = b.to - b.from;
+    const frac = span > 0 ? Math.min(1, (avg - b.from) / span + 1e-9) : 0.5; // +ε: Grenzwert zählt zur besseren Stufe
+    const t = frac >= 2 / 3 ? -0.3 : frac < 1 / 3 ? 0.3 : 0;
+    return Math.round((b.grade + t) * 10) / 10;
   }
   return 6;
+}
+
+/** Ab welchem Punkteschnitt gilt welche Note mit Tendenz – zur Anzeige. */
+export function tendencySteps(scale: number[]) {
+  return scaleBands(scale).flatMap((b) => {
+    const third = (b.to - b.from) / 3;
+    return [
+      { grade: b.grade - 0.3, from: b.from + 2 * third },
+      { grade: b.grade, from: b.from + third },
+      { grade: b.grade + 0.3, from: b.from },
+    ];
+  });
 }
 
 /** Note für einen Messwert – Notentabelle (Messwert) oder Punkteskala (Kriterien). */

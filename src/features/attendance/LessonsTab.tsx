@@ -26,7 +26,7 @@ export default function LessonsTab({ classId }: { classId: string }) {
                 key={l.id}
                 to={`/klassen/${classId}/stunde/${l.id}`}
                 title={`${formatShort(l.date)}${l.start ? ` · ${l.start}` : ''}`}
-                subtitle={l.topic || 'ohne Thema'}
+                subtitle={l.cancelled ? 'fällt aus' : l.topic || 'ohne Thema'}
                 right={
                   <div className="flex gap-1">
                     {DEVIATIONS.map((k) => {

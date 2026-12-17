@@ -82,6 +82,10 @@ export interface Lesson {
   ratings?: Record<ID, number>;
   /** Vorbereitete Stunde aus der Unterrichtsplanung, die in dieser Stunde gehalten wird. */
   planId?: ID;
+  /** Stunde fällt aus (zählt nicht in Anwesenheit/Statistik). */
+  cancelled?: boolean;
+  /** Bewusst ohne Planung (z. B. Spielestunde); Thema steht dann in `topic`. */
+  noPlan?: boolean;
 }
 
 // ---------------------------------------------------------------- Noten
@@ -186,4 +190,6 @@ export interface Settings {
   autoLockMinutes: number; // Standard 5
   lastBackupAt?: number;
   circuitTimer: { work: number; rest: number; rounds: number };
+  /** Bereits ausgeführte einmalige Daten-Umstellungen. */
+  migrations?: string[];
 }

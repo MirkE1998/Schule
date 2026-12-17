@@ -18,7 +18,7 @@ export const formatUE = (x: { from: number; to: number }) => (x.from === x.to ? 
 /** planId → Stunde, in der die Klasse sie gehalten hat */
 export function heldBy(lessons: Lesson[], classId: string) {
   const m: Record<string, Lesson> = {};
-  for (const l of lessons) if (l.classId === classId && l.planId) m[l.planId] = l;
+  for (const l of lessons) if (l.classId === classId && l.planId && !l.cancelled) m[l.planId] = l;
   return m;
 }
 

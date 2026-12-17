@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { getState, put, remove, uid, useData } from '../../db/store';
 import { Button, Card, Empty, Field, Input, Page, Section, Segmented, Select, Sheet } from '../../components/ui';
-import { DEFAULT_POINT_SCALE, formatValue, genderLabel, isCriteria, parseValue, UNITS, unitShort } from '../../lib/performance';
+import { gradeLabel } from '../../lib/grades';
+import { DEFAULT_POINT_SCALE, formatPoints, formatValue, genderLabel, isCriteria, parseValue, tendencySteps, UNITS, unitShort } from '../../lib/performance';
 import { recomputeDiscipline } from '../../db/actions';
 import type { Discipline, Gender, GradeTable, Unit } from '../../db/types';
 
@@ -168,6 +169,13 @@ function CriteriaEditor({ d }: { d: Discipline }) {
             ))}
           </div>
           <div className="mt-1 text-right text-xs text-slate-400">≥ Punkteschnitt (1–10)</div>
+          <div className="mt-3 border-t border-slate-200 pt-2 text-xs text-slate-500 dark:border-slate-800">
+            <div className="mb-1 font-semibold">Mit Tendenz (je Note oberes Drittel = +, unteres = −):</div>
+            <div className="flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums">
+              {tendencySteps(scale).map((t) => <span key={t.grade}><b className="text-slate-700 dark:text-slate-300">{gradeLabel(t.grade)}</b> ab {formatPoints(t.from)}</span>)}
+              <span><b className="text-slate-700 dark:text-slate-300">6</b> darunter</span>
+            </div>
+          </div>
         </Card>
       </Section>
     </>

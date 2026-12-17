@@ -23,6 +23,7 @@ import RandomPage from './features/tools/RandomPage';
 import CircuitTimerPage from './features/tools/CircuitTimerPage';
 import StopwatchPage from './features/tools/StopwatchPage';
 import FlashcardsPage from './features/flashcards/FlashcardsPage';
+import { runMigrations } from './db/migrations';
 import AttendanceListPage from './features/attendance/AttendanceListPage';
 import PrintPage from './features/export/PrintPage';
 import PlanningPage from './features/planning/PlanningPage';
@@ -96,6 +97,7 @@ function Shell() {
 export default function App() {
   const status = useStore((s) => s.status);
   useAutoLock(status === 'unlocked');
+  useEffect(() => { if (status === 'unlocked') void runMigrations(); }, [status]);
   if (status === 'loading') return null;
   if (status === 'setup') return <SetupScreen />;
   if (status === 'locked') return <LockScreen />;
