@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ClipboardCheck, ListChecks, Pencil, Timer } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, ListChecks, Pencil } from 'lucide-react';
 import { put } from '../../db/store';
 import { deleteClass, ensureLesson } from '../../db/actions';
 import { useClass } from '../../hooks/useClass';
@@ -37,7 +37,7 @@ export default function ClassPage() {
       <div className="mb-4 grid grid-cols-3 gap-2">
         <Button className="flex-col !gap-1 py-2 text-sm" onClick={startLesson}><ClipboardCheck /> Stunde</Button>
         <Button variant="secondary" className="flex-col !gap-1 py-2 text-sm" onClick={() => nav(`/klassen/${cls.id}/schnellbewertung`)}><ListChecks /> Benoten</Button>
-        <Button variant="secondary" className="flex-col !gap-1 py-2 text-sm" onClick={() => setParams({ tab: 'leistung' }, { replace: true })}><Timer /> Messen</Button>
+        <Button variant="secondary" className="flex-col !gap-1 py-2 text-sm" onClick={() => nav(`/anwesenheit?klasse=${cls.id}`)}><ClipboardList /> Liste</Button>
       </div>
       <Segmented className="mb-4" value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} options={tabs} />
       <Active classId={cls.id} />
