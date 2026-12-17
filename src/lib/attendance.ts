@@ -8,6 +8,8 @@ export const STATUS: Record<Deviation, { label: string; short: string; tile: str
   late: { label: 'Verspätet', short: 'V', tile: 'bg-yellow-400 text-slate-900', dot: 'bg-yellow-400' },
   noKit: { label: 'Ohne Sportzeug', short: 'S', tile: 'bg-violet-600 text-white', dot: 'bg-violet-600' },
   injured: { label: 'Verletzt / Attest', short: 'A', tile: 'bg-sky-600 text-white', dot: 'bg-sky-600' },
+  inactiveExcused: { label: 'Inaktiv entschuldigt', short: 'IE', tile: 'bg-slate-500 text-white', dot: 'bg-slate-500' },
+  inactiveUnexcused: { label: 'Inaktiv unentschuldigt', short: 'IU', tile: 'bg-pink-700 text-white', dot: 'bg-pink-700' },
 };
 export const DEVIATIONS = Object.keys(STATUS) as Deviation[];
 
@@ -15,7 +17,7 @@ export const DEVIATIONS = Object.keys(STATUS) as Deviation[];
 export const canParticipate = (s: Deviation | undefined) => !s || s === 'late';
 
 export function attendanceStats(lessons: Lesson[], studentId: string) {
-  const counts: Record<Deviation, number> = { absent: 0, excused: 0, late: 0, noKit: 0, injured: 0 };
+  const counts = Object.fromEntries(DEVIATIONS.map((k) => [k, 0])) as Record<Deviation, number>;
   let total = 0;
   for (const l of lessons) {
     total++;

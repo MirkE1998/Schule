@@ -4,6 +4,7 @@ import { ensureLesson } from '../../db/actions';
 import { useClass } from '../../hooks/useClass';
 import { Button, Card, Empty, ListRow } from '../../components/ui';
 import { DEVIATIONS, STATUS } from '../../lib/attendance';
+import { AttendanceListLink } from './AttendanceListPage';
 import { formatShort, nowHHMM, todayISO } from '../../lib/dates';
 
 export default function LessonsTab({ classId }: { classId: string }) {
@@ -15,6 +16,7 @@ export default function LessonsTab({ classId }: { classId: string }) {
         const id = await ensureLesson(classId, todayISO(), undefined, nowHHMM());
         nav(`/klassen/${classId}/stunde/${id}`);
       }}><CalendarPlus size={18} /> Stunde heute</Button>
+      {lessons.length > 0 && <AttendanceListLink classId={classId} />}
       {lessons.length === 0 ? (
         <Empty icon={<ClipboardCheck size={44} />} title="Noch keine Stunden" text="Starte eine Stunde, um Anwesenheit und Protokoll zu erfassen." />
       ) : (

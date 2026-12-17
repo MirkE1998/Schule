@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Users } from 'lucide-react';
+import { ClipboardList, Plus, Users } from 'lucide-react';
 import { useData } from '../../db/store';
 import { createClass } from '../../db/actions';
 import { Button, Card, Empty, IconButton, ListRow, Page, Section } from '../../components/ui';
@@ -31,7 +31,10 @@ export default function ClassesPage() {
   }
 
   return (
-    <Page title="Klassen" actions={<IconButton label="Klasse anlegen" onClick={() => setOpen(true)}><Plus size={28} /></IconButton>}>
+    <Page title="Klassen" actions={<>
+      <IconButton label="Anwesenheitslisten" onClick={() => nav('/anwesenheit')}><ClipboardList size={26} /></IconButton>
+      <IconButton label="Klasse anlegen" onClick={() => setOpen(true)}><Plus size={28} /></IconButton>
+    </>}>
       {active.length === 0 ? (
         <Empty icon={<Users size={48} />} title="Noch keine Klassen" text="Lege deine erste Klasse an."
           action={<Button onClick={() => setOpen(true)}><Plus size={18} /> Klasse anlegen</Button>} />

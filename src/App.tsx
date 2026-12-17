@@ -23,6 +23,7 @@ import RandomPage from './features/tools/RandomPage';
 import CircuitTimerPage from './features/tools/CircuitTimerPage';
 import StopwatchPage from './features/tools/StopwatchPage';
 import FlashcardsPage from './features/flashcards/FlashcardsPage';
+import AttendanceListPage from './features/attendance/AttendanceListPage';
 import PrintPage from './features/export/PrintPage';
 import PlanningPage from './features/planning/PlanningPage';
 import TopicPage from './features/planning/TopicPage';
@@ -57,6 +58,7 @@ function Shell() {
           <Route path="/klassen/:classId/schnellbewertung" element={<QuickGradePage />} />
           <Route path="/klassen/:classId/druck" element={<PrintPage />} />
           <Route path="/klassen/:classId/messen/:disciplineId" element={<MeasurePage />} />
+          <Route path="/anwesenheit" element={<AttendanceListPage />} />
           <Route path="/disziplinen" element={<DisciplinesPage />} />
           <Route path="/disziplinen/:disciplineId" element={<DisciplinePage />} />
           <Route path="/planung" element={<PlanningPage />} />
