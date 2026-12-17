@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useData } from '../../db/store';
 import { Card, cx, ListRow, Section } from '../../components/ui';
 import { formatPoints, formatValue, gradeFor, isCriteria, unitShort } from '../../lib/performance';
-import { gradeColor } from '../../lib/grades';
+import { gradeColor, gradeLabel } from '../../lib/grades';
 import { formatDate } from '../../lib/dates';
 
 export default function StudentMeasurements({ classId, studentId }: { classId: string; studentId: string }) {
@@ -21,7 +21,7 @@ export default function StudentMeasurements({ classId, studentId }: { classId: s
           const g = gradeFor(d, tables, cls.gradeLevel, s?.gender, m.value);
           return (
             <ListRow key={m.id} to={`/klassen/${classId}/messen/${d.id}`} chevron={false} title={d.name} subtitle={formatDate(m.date)}
-              right={<div className="flex items-center gap-3"><span className="tabular-nums">{isCriteria(d) ? `Ø ${formatPoints(m.value)} P.` : `${formatValue(d.unit, m.value)} ${unitShort[d.unit]}`}</span><span className={cx('w-6 text-center text-xl font-bold', gradeColor(g))}>{g ?? ''}</span></div>} />
+              right={<div className="flex items-center gap-3"><span className="tabular-nums">{isCriteria(d) ? `Ø ${formatPoints(m.value)} P.` : `${formatValue(d.unit, m.value)} ${unitShort[d.unit]}`}</span><span className={cx('w-9 text-center text-xl font-bold', gradeColor(g))}>{g !== undefined ? gradeLabel(g) : ''}</span></div>} />
           );
         })}
       </Card>

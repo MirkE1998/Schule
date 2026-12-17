@@ -4,7 +4,7 @@ import { ClipboardList, Printer } from 'lucide-react';
 import { Button, cx, Empty, IconButton, Page, Segmented } from '../../components/ui';
 import { ClassChips } from '../tools/ClassChips';
 import { useToolClass } from '../tools/useToolClass';
-import { STATUS, type Deviation } from '../../lib/attendance';
+import { isHeld, STATUS, type Deviation } from '../../lib/attendance';
 import { formatDate, fromISO, todayISO } from '../../lib/dates';
 import type { Lesson, Student } from '../../db/types';
 
@@ -33,7 +33,7 @@ export default function AttendanceListPage() {
   const [printMode, setPrintMode] = useState<PrintMode>('data');
   const scroller = useRef<HTMLDivElement>(null);
   const lessons = useMemo(
-    () => Object.values(data.lessons).filter((l) => l.classId === cls?.id)
+    () => Object.values(data.lessons).filter((l) => l.classId === cls?.id && isHeld(l))
       .sort((a, b) => a.date.localeCompare(b.date) || (a.start ?? '').localeCompare(b.start ?? '')),
     [data.lessons, cls?.id],
   );

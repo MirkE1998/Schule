@@ -20,7 +20,7 @@ export function useToolClass() {
     const id = params.get('klasse') ?? (fromSlot && fromSlot.date === todayISO() ? fromSlot.slot.classId : undefined) ?? classes[0]?.id;
     const cls = id ? data.classes[id] : undefined;
     const students = sortStudents(Object.values(data.students).filter((s) => s.classId === id));
-    const todayLessons = Object.values(data.lessons).filter((l) => l.classId === id && l.date === todayISO());
+    const todayLessons = Object.values(data.lessons).filter((l) => l.classId === id && l.date === todayISO() && !l.cancelled);
     const hasAttendance = todayLessons.length > 0;
     const present = students.filter((s) => todayLessons.every((l) => canParticipate(l.attendance[s.id])));
     return {

@@ -1,7 +1,7 @@
 import type { Data } from '../db/store';
 import { sortStudents } from '../db/actions';
 import { computeStudent } from './grades';
-import { attendanceStats, DEVIATIONS, STATUS } from './attendance';
+import { attendanceStats, DEVIATIONS, isHeld, STATUS } from './attendance';
 import { ratingStats } from './rating';
 
 export function gradeOverview(data: Data, classId: string) {
@@ -9,7 +9,7 @@ export function gradeOverview(data: Data, classId: string) {
   const students = sortStudents(Object.values(data.students).filter((s) => s.classId === classId));
   const categories = Object.values(data.categories).filter((c) => c.classId === classId).sort((a, b) => a.order - b.order);
   const grades = Object.values(data.grades).filter((g) => g.classId === classId);
-  const lessons = Object.values(data.lessons).filter((l) => l.classId === classId);
+  const lessons = Object.values(data.lessons).filter((l) => l.classId === classId && isHeld(l));
   const rows = students.map((s) => {
     const r = computeStudent(s.id, categories, grades);
     const att = attendanceStats(lessons, s.id);

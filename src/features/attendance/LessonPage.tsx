@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { NotebookPen, Star, Trash2 } from 'lucide-react';
+import { Ban, NotebookPen, Star, Trash2, Undo2 } from 'lucide-react';
 import { put, remove } from '../../db/store';
 import { useClass } from '../../hooks/useClass';
 import { Avatar, Button, cx, Empty, Field, Input, Page, Section, Segmented, TextArea } from '../../components/ui';
@@ -56,6 +56,13 @@ export default function LessonPage() {
 
   return (
     <Page title={`${cls.name} · Stunde`} subtitle={`${formatLong(lesson.date)}${lesson.start ? ` · ${lesson.start}` : ''}`} back={`/klassen/${cls.id}?tab=stunden`} wide>
+      {lesson.cancelled && (
+        <div className="mb-4 flex items-center gap-3 rounded-2xl bg-slate-200 p-4 dark:bg-slate-800">
+          <Ban className="shrink-0 text-slate-500" />
+          <div className="flex-1 font-semibold">Diese Stunde fällt aus.<div className="text-sm font-normal text-slate-500">Sie zählt nicht in Anwesenheit und Statistik.</div></div>
+          <Button variant="secondary" onClick={() => update({ cancelled: undefined })}><Undo2 size={18} /> Findet statt</Button>
+        </div>
+      )}
       <LessonPlanCard lesson={lesson} />
       <div className="sticky top-[57px] z-10 -mx-4 mb-3 bg-slate-50/95 px-4 pb-2 pt-1 backdrop-blur dark:bg-slate-950/95">
         <Segmented<Mode> className="mb-2" value={mode} onChange={setMode} options={[
@@ -150,7 +157,10 @@ export default function LessonPage() {
 
       <div id="protokoll" className="scroll-mt-16 pt-8" />
       <Section title="Stundenprotokoll">
-        <ProtocolFields key={lesson.id} lesson={lesson} update={update} />
+        <ProtocolFields key={`${lesson.id}-${lesson.topic ?? ''}`} lesson={lesson} update={update} />
+        {!lesson.cancelled && (
+          <Button variant="secondary" className="mb-2 w-full" onClick={() => update({ cancelled: true })}><Ban size={18} /> Stunde fällt aus</Button>
+        )}
         <Button variant="ghost" className="w-full !text-red-600" onClick={async () => {
           if (!confirm('Diese Stunde inkl. Anwesenheit löschen?')) return;
           await remove('lessons', [lesson.id]);

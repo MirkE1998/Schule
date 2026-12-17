@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { saveMeasurement } from '../../db/actions';
 import { Avatar, Button, Card, cx, Empty, Field, Input, Page, Sheet } from '../../components/ui';
 import { averageScores, formatPoints, gradeFromScale, DEFAULT_POINT_SCALE } from '../../lib/performance';
-import { gradeColor } from '../../lib/grades';
+import { gradeColor, gradeLabel } from '../../lib/grades';
 import { formatShort, todayISO } from '../../lib/dates';
 import type { Discipline, Measurement, SchoolClass, Student } from '../../db/types';
 
@@ -67,7 +67,7 @@ export default function CriteriaMeasure({ cls, d, students, measurements, catego
                 </div>
               </div>
               <div className="w-14 text-right text-sm tabular-nums text-slate-500">Ø {formatPoints(avg)}</div>
-              <div className={cx('w-8 text-center text-2xl font-bold', gradeColor(grade))}>{grade ?? ''}</div>
+              <div className={cx('w-10 text-center text-2xl font-bold', gradeColor(grade))}>{grade !== undefined ? gradeLabel(grade) : ''}</div>
             </button>
           );
         })}
@@ -123,7 +123,7 @@ function ScoreEditor({ d, m, onChange }: { d: Discipline; m?: Measurement; onCha
       ))}
       <div className="flex items-center justify-between rounded-xl bg-slate-100 px-4 py-3 dark:bg-slate-800">
         <span className="text-slate-500">Schnitt <b className="text-xl text-slate-900 dark:text-slate-100">{formatPoints(avg)}</b> P.</span>
-        <span className="text-slate-500">Note <b className={cx('text-3xl', gradeColor(grade))}>{grade ?? '–'}</b></span>
+        <span className="text-slate-500">Note <b className={cx('text-3xl', gradeColor(grade))}>{grade !== undefined ? gradeLabel(grade) : '–'}</b></span>
       </div>
     </>
   );
