@@ -91,11 +91,23 @@ export function sortStudents<T extends { firstName: string; lastName: string }>(
   return [...list].sort((a, b) => a.lastName.localeCompare(b.lastName, 'de') || a.firstName.localeCompare(b.firstName, 'de'));
 }
 
+/**
+ * Stunde für Klasse + Datum öffnen oder anlegen. Verhindert Doppelte:
+ * Ohne Stundenplan-Platz wird eine vorhandene Stunde des Tages wiederverwendet;
+ * mit Platz wird eine an diesem Tag ohne Platz begonnene Stunde übernommen.
+ */
 export async function ensureLesson(classId: string, date: string, slotId?: string, start?: string) {
-  const existing = values(getState().data.lessons).find(
-    (l) => l.classId === classId && l.date === date && (slotId ? l.slotId === slotId : !l.slotId),
-  );
-  if (existing) return existing.id;
+  const sameDay = values(getState().data.lessons).filter((l) => l.classId === classId && l.date === date)
+    .sort((a, b) => (a.start ?? '').localeCompare(b.start ?? ''));
+  if (slotId) {
+    const exact = sameDay.find((l) => l.slotId === slotId);
+    if (exact) return exact.id;
+    const loose = sameDay.find((l) => !l.slotId);
+    if (loose) { await put('lessons', { ...loose, slotId, start: loose.start ?? start }); return loose.id; }
+  } else if (sameDay.length) {
+    const now = start ?? '99:99';
+    return ([...sameDay].reverse().find((l) => (l.start ?? '') <= now) ?? sameDay[0]).id;
+  }
   const l: Lesson = { id: uid(), classId, date, slotId, start, attendance: {} };
   await put('lessons', l);
   return l.id;
