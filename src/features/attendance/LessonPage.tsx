@@ -64,7 +64,7 @@ export default function LessonPage() {
           { value: 'note', label: <span className="inline-flex items-center gap-1"><NotebookPen size={14} /> Notiz</span> },
         ]} />
         {mode === 'attendance' && (
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
             {DEVIATIONS.map((k) => (
               <button key={k} onClick={() => setBrush(k)} className={brushCls(brush === k, STATUS[k].tile)}>
                 <span className="text-lg font-bold leading-none">{STATUS[k].short}</span>

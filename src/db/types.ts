@@ -60,7 +60,9 @@ export type AttendanceStatus =
   | 'excused' // entschuldigt
   | 'late' // verspätet
   | 'noKit' // ohne Sportzeug
-  | 'injured'; // verletzt / Attest – nur zuschauen
+  | 'injured' // verletzt / Attest – nur zuschauen
+  | 'inactiveExcused' // da, macht aber nicht mit – entschuldigt
+  | 'inactiveUnexcused'; // da, macht aber nicht mit – unentschuldigt
 
 /** Eine konkret gehaltene Stunde (Stundenprotokoll + Anwesenheit). */
 export interface Lesson {

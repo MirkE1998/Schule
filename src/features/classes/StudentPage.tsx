@@ -39,7 +39,7 @@ export default function StudentPage() {
       </div>
 
       <Section title={`Anwesenheit · ${total} Stunden`}>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
           {DEVIATIONS.map((k) => (
             <Card key={k} className="p-2 text-center">
               <div className={`mx-auto mb-1 h-2 w-8 rounded-full ${STATUS[k].dot}`} />

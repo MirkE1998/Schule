@@ -31,7 +31,7 @@ export default function StudentsTab({ classId }: { classId: string }) {
                 title={`${s.lastName}${s.lastName ? ', ' : ''}${s.firstName}`}
                 right={
                   <div className="flex gap-1">
-                    {(['noKit', 'absent', 'injured'] as const).filter((k) => counts[k]).map((k) => (
+                    {(['noKit', 'absent', 'inactiveUnexcused', 'injured'] as const).filter((k) => counts[k]).map((k) => (
                       <span key={k} title={STATUS[k].label} className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${STATUS[k].tile}`}>
                         {counts[k]}{STATUS[k].short}
                       </span>

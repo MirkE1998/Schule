@@ -21,7 +21,7 @@ const isThere = (st: Deviation | undefined) => st !== 'absent' && st !== 'excuse
 const countThere = (s: Student, lessons: Lesson[]) => lessons.filter((l) => isThere(l.attendance[s.id])).length;
 const nameOf = (s: Student) => `${s.lastName}, ${s.firstName}`;
 
-const LEGEND = `x = anwesend · leer = gefehlt · ${(['excused', 'late', 'noKit', 'injured'] as Deviation[]).map((k) => `${STATUS[k].short} = ${STATUS[k].label}`).join(' · ')}`;
+const LEGEND = `x = anwesend · leer = gefehlt · ${(['excused', 'late', 'noKit', 'injured', 'inactiveExcused', 'inactiveUnexcused'] as Deviation[]).map((k) => `${STATUS[k].short} = ${STATUS[k].label}`).join(' · ')}`;
 const PRINT_COLS = 10;
 const TEMPLATE_COLS = 5;
 const TEMPLATE_MIN_ROWS = 32;
